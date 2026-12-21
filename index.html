@@ -328,7 +328,7 @@ footer p{margin:14px 0 0;font-variant-numeric:lining-nums}
       const vh = innerHeight, mob = innerWidth <= 760;
       ws.forEach(w => {
         const r = w.getBoundingClientRect();
-        const span = Math.min(r.height * 0.85, vh * 0.7);
+        const span = vh * 0.8;
         const t = Math.min(1, Math.max(0, (vh - r.top) / span));
         const p = Math.max(prog.get(w), t);
         prog.set(w, p);
