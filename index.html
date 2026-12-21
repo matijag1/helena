@@ -67,7 +67,8 @@ section.band>.wrap{width:100%}
 <style>
 nav{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px solid var(--line)}
 nav .in{display:flex;gap:4px 30px;overflow-x:auto;padding:14px max(5vw,16px);justify-content:center;scrollbar-width:none}
-nav a{flex:none;color:var(--ink);text-decoration:none;font-weight:600;font-size:13px;letter-spacing:.2em;text-transform:uppercase;padding:4px 0}
+nav a{flex:none;color:var(--ink);text-decoration:none;font-weight:600;font-size:13px;letter-spacing:.2em;text-transform:uppercase;padding:4px 0;border-bottom:1px solid transparent;transition:color .3s,border-color .3s}
+nav a.on{color:var(--gold);border-bottom-color:var(--gold)}
 nav a:hover{color:var(--gold)}
 @media(max-width:860px){nav .in{justify-content:flex-start}}
 </style>
@@ -291,6 +292,28 @@ footer p{margin:14px 0 0;font-variant-numeric:lining-nums}
     e.preventDefault();
     t.scrollIntoView({ behavior: still ? "auto" : "smooth", block: "start" });
   });
+
+  // Highlight the menu item of the section in view and centre it in the menu bar
+  const navIn = document.querySelector("nav .in");
+  const links = [...navIn.querySelectorAll("a")];
+  const secs = links.map(a => document.getElementById(a.getAttribute("href").slice(1)));
+  let cur = null, ticking = false;
+  const spy = () => {
+    ticking = false;
+    const line = 58 + innerHeight * 0.35;
+    let idx = -1;
+    secs.forEach((s, i) => { if (s && s.getBoundingClientRect().top <= line) idx = i; });
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) idx = links.length - 1;
+    const a = links[idx] || null;
+    if (a === cur) return;
+    links.forEach(l => l.classList.toggle("on", l === a));
+    cur = a;
+    const left = a ? a.offsetLeft - (navIn.clientWidth - a.offsetWidth) / 2 : 0;
+    navIn.scrollTo({ left: Math.max(0, left), behavior: still ? "auto" : "smooth" });
+  };
+  addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(spy); } }, { passive: true });
+  addEventListener("resize", () => { cur = undefined; spy(); });
+  spy();
 
 }
 </script>
