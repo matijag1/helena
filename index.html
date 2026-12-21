@@ -277,6 +277,21 @@ footer p{margin:14px 0 0;font-variant-numeric:lining-nums}
   tick();
   setInterval(tick, 30000);
 
+  // Menu links scroll without changing the address; a refresh always starts at the top
+  try { if ("scrollRestoration" in history) history.scrollRestoration = "manual"; } catch (e) {}
+  try { if (location.hash) history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+  window.scrollTo(0, 0);
+  addEventListener("load", () => window.scrollTo(0, 0));
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  document.addEventListener("click", e => {
+    const a = e.target.closest('a[href^="#"]');
+    if (!a) return;
+    const t = document.getElementById(a.getAttribute("href").slice(1));
+    if (!t) return;
+    e.preventDefault();
+    t.scrollIntoView({ behavior: still ? "auto" : "smooth", block: "start" });
+  });
+
 }
 </script>
 </body>
